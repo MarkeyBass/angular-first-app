@@ -1,0 +1,19 @@
+node_modules
+dist
+.DS_Store
+
+# Angular CLI cache
+.angular/
+
+# Test coverage
+coverage/
+
+# Logs
+*.log
+
+# Local env files (keep .env.example committed if you use one)
+.env
+.env.*.local
+
+# JetBrains
+.idea/
