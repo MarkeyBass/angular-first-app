@@ -1,0 +1,2 @@
+// Like npm run devs
+ng serve
