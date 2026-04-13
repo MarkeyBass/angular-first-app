@@ -1,11 +1,16 @@
-import { Injectable } from '@angular/core';
-import { HousingLocationInfo } from './housinglocation';
+import { HttpClient } from "@angular/common/http";
+import { Injectable, inject } from "@angular/core";
+import { firstValueFrom } from "rxjs";
+import { HousingLocationInfo } from "./housinglocation";
 
 @Injectable({
   providedIn: 'root',
 })
 export class HousingService {
   readonly baseUrl = "https://angular.dev/assets/images/tutorials/common";
+  // Inject Angular's HTTP client so this service uses the framework's data layer
+  // instead of calling the browser fetch API directly.
+  private readonly http = inject(HttpClient);
 
   // housingLocation: HousingLocationInfo = {
   //   id: 9999,
@@ -120,20 +125,36 @@ export class HousingService {
   //     laundry: true,
   //   },
   // ];
-  url = 'http://localhost:3000/locations';
+  // This JSON server endpoint is the source of truth for the tutorial data.
+  url = "http://localhost:3000/locations";
 
   async getAllHousingLocations(): Promise<HousingLocationInfo[]> {
-    
+    // WITH LOCAL OBJECT
     // return this.housingLocationList;
-    const data = await fetch(this.url)
-    return (await data.json()) ?? [];
+
+    // WITH FETCH API
+    // const data = await fetch(this.url)
+    // return (await data.json()) ?? [];
+    
+    // WITH HTTP CLIENT
+    // HttpClient.get<T>() returns an Observable, so firstValueFrom converts the
+    // first response into a Promise and lets the rest of your study code stay the same.
+    return (await firstValueFrom(this.http.get<HousingLocationInfo[]>(this.url))) ?? [];
   }
 
   async getHousingLocationById(id: number): Promise<HousingLocationInfo | undefined> {
+    // WITH LOCAL OBJECT
     // return this.housingLocationList.find((housingLocation) => housingLocation.id === id);
-    const data = await fetch(`${this.url}/${id}`)
-    const locationJson = await data.json();
-    return locationJson ?? {};
+
+    // WITH FETCH API
+    // const data = await fetch(`${this.url}/${id}`)
+    // const locationJson = await data.json();
+    // return locationJson ?? {};
+
+    // WITH HTTP CLIENT
+    // Same idea here: use HttpClient for the request, but keep returning a Promise
+    // so Home/Details only need the smallest possible changes.
+    return (await firstValueFrom(this.http.get<HousingLocationInfo>(`${this.url}/${id}`))) ?? undefined;
   }
 
   submitApplication(firstName: string, lastName: string, email: string) {
