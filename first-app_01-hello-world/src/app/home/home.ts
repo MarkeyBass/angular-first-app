@@ -1,4 +1,4 @@
-import { Component, inject } from "@angular/core";
+import { Component, inject, ChangeDetectorRef } from "@angular/core";
 
 import { HousingLocation } from "../housing-location/housing-location";
 import { HousingLocationInfo } from "../housinglocation";
@@ -31,10 +31,15 @@ export class Home {
   housingLocationList: HousingLocationInfo[] = [];
   housingService = inject(HousingService);
   filteredLocationList: HousingLocationInfo[] = [];
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
   constructor() {
-    this.housingLocationList = this.housingService.getAllHousingLocations();
-    this.filteredLocationList = this.housingLocationList;
+    // this.housingLocationList = this.housingService.getAllHousingLocations();
+    this.housingService.getAllHousingLocations().then((locations) => {
+      this.housingLocationList = locations;
+      this.filteredLocationList = this.housingLocationList;
+      this.changeDetectorRef.markForCheck() 
+    })
   }
 
   filterdeResults(text: string) {

@@ -1,4 +1,4 @@
-import { Component, effect, inject } from "@angular/core";
+import { Component, effect, inject, ChangeDetectorRef } from "@angular/core";
 import { HousingService } from "../housing.service";
 import { HousingLocationInfo } from "../housinglocation";
 import { ActivatedRoute } from "@angular/router";
@@ -86,13 +86,18 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angula
 })
 export class Details {
   housingLocation: HousingLocationInfo | undefined;
-  housingService = inject(HousingService);
+  // housingService = inject(HousingService);
   housingLocationId: number = -1;
   route = inject(ActivatedRoute);
+  // private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
-  constructor() {
+  constructor(private changeDetectorRef: ChangeDetectorRef, private housingService: HousingService) {
     const housingLocationId = Number(this.route.snapshot.params["id"]);
-    this.housingLocation = this.housingService.getHousingLocationById(housingLocationId);
+    // this.housingLocation = this.housingService.getHousingLocationById(housingLocationId);
+    this.housingService.getHousingLocationById(housingLocationId).then((housingLocation) => {
+      this.housingLocation = housingLocation;
+      this.changeDetectorRef.markForCheck();
+    });
     effect(() => {
       console.log("housingLocation:", this.housingLocation);
       console.log("housingLocation:", this.housingLocationId);
