@@ -2,10 +2,11 @@ import { Component, effect, inject } from "@angular/core";
 import { HousingService } from "../housing.service";
 import { HousingLocationInfo } from "../housinglocation";
 import { ActivatedRoute } from "@angular/router";
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 
 @Component({
   selector: "app-details",
-  imports: [],
+  imports: [ReactiveFormsModule],
   template: `
     <!-- <p>details works! {{ housingLocation?.id }}</p> -->
     <!-- <section class="results">
@@ -38,10 +39,50 @@ import { ActivatedRoute } from "@angular/router";
           <li>Does this location have laundry: {{ housingLocation?.laundry }}</li>
         </ul>
       </section>
+      <section class="listing-apply">
+        <h2 class="section-heading">Apply now to live here</h2>
+        <form [formGroup]="applyForm" (ngSubmit)="submitApplication()">
+          <label for="first-name">First Name</label>
+          <input
+            id="first-name"
+            type="text"
+            formControlName="firstName"
+            aria-describedby="first-name-error"
+          />
+          @if (firstName.invalid && (firstName.dirty || firstName.touched)) {
+            <p id="first-name-error" class="field-error" role="alert">
+              @if (firstName.hasError('required')) { First name is required. }
+            </p>
+          }
+          <label for="last-name">Last Name</label>
+          <input
+            id="last-name"
+            type="text"
+            formControlName="lastName"
+            aria-describedby="last-name-error"
+          />
+          @if (lastName.invalid && (lastName.dirty || lastName.touched)) {
+            <p id="last-name-error" class="field-error" role="alert">
+              @if (lastName.hasError('required')) { Last name is required. }
+            </p>
+          }
+          <label for="email">Email</label>
+          <input id="email" type="email" formControlName="email" aria-describedby="email-error" />
+          @if (email.invalid && (email.dirty || email.touched)) {
+            <p id="email-error" class="field-error" role="alert">
+              @if (email.hasError('required')) { Email is required. }
+              @if (email.hasError('email')) { Enter a valid email address. }
+            </p>
+          }
+          <button type="submit" class="primary button" [disabled]="applyForm.invalid">
+            Apply now
+          </button>
+        </form>
+      </section>
     </article>
   `,
   styles: ``,
-  styleUrls: ["./details.css"]
+  styleUrls: ["./details.css"],
 })
 export class Details {
   housingLocation: HousingLocationInfo | undefined;
@@ -56,5 +97,37 @@ export class Details {
       console.log("housingLocation:", this.housingLocation);
       console.log("housingLocation:", this.housingLocationId);
     });
+  }
+
+  // Reactive form for applying to a housing location
+  applyForm = new FormGroup({
+    firstName: new FormControl("", [Validators.required]),
+    lastName: new FormControl("", Validators.required),
+    email: new FormControl("", [Validators.required, Validators.email]),
+  });
+
+  // getters for the form controls
+  get firstName() {
+    return this.applyForm.controls.firstName;
+  }
+
+  get lastName() {
+    return this.applyForm.controls.lastName;
+  }
+
+  get email() {
+    return this.applyForm.controls.email;
+  }
+
+  submitApplication() {
+    if (this.applyForm.invalid) {
+      this.applyForm.markAllAsTouched();
+      return;
+    }
+    this.housingService.submitApplication(
+      this.applyForm.value.firstName ?? "",
+      this.applyForm.value.lastName ?? "",
+      this.applyForm.value.email ?? "",
+    );
   }
 }
