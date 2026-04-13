@@ -11,13 +11,16 @@ import { HousingService } from "../housing.service";
     <section>
       <form>
         <div class="form-container">
-          <input type="text" placeholder="Filter by city" />
-          <button class="primary" type="button">Search</button>
+          <input type="text" placeholder="Filter by city" #filter />
+          <button class="primary button" type="button" (click)="filterdeResults(filter.value)">
+            Search
+          </button>
         </div>
       </form>
     </section>
     <section class="results">
-      @for (housingLocation of housingLocationList; track $index) {
+      <!-- @for (housingLocation of housingLocationList; track $index) { -->
+      @for (housingLocation of filteredLocationList; track $index) {
         <app-housing-location [housingLocation]="housingLocation" />
       }
     </section>
@@ -25,17 +28,28 @@ import { HousingService } from "../housing.service";
   styleUrls: ["./home.css"],
 })
 export class Home {
-  
   housingLocationList: HousingLocationInfo[] = [];
   housingService = inject(HousingService);
-  
-  
+  filteredLocationList: HousingLocationInfo[] = [];
+
   constructor() {
     this.housingLocationList = this.housingService.getAllHousingLocations();
+    this.filteredLocationList = this.housingLocationList;
   }
-  
+
+  filterdeResults(text: string) {
+    console.log(text);
+    if (!text) {
+      this.filteredLocationList = this.housingLocationList;
+      return;
+    }
+    this.filteredLocationList = this.housingLocationList.filter((housingLocation) =>
+      housingLocation?.city.toLowerCase().includes(text.toLowerCase()),
+    );
+  }
+
   // readonly baseUrl = "https://angular.dev/assets/images/tutorials/common";
-  
+
   // housingLocation: HousingLocationInfo = {
   //   id: 9999,
   //   name: "Test Home",

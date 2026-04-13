@@ -35,6 +35,18 @@ button {
   gap: 10px;
 }
 
+.button {
+  cursor: pointer;
+  &:hover {
+    scale: 1.05;
+    border-color: var(--accent-color);
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
 @media (min-width: 500px) and (max-width: 768px) {
   .results {
       grid-template-columns: repeat(2, 1fr);

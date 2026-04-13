@@ -10,3 +10,15 @@ header {
 .content {
   padding: var(--content-padding);
 }
+
+.button {
+  cursor: pointer;
+  &:hover {
+    scale: 1.05;
+    border-color: var(--accent-color);
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
